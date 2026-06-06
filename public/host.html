@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>大屏抽奖系统 - 主持人</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #1e2a3a, #0f1720);
+            font-family: 'Segoe UI', system-ui, 'Poppins', sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+            color: #f0f0f0;
+        }
+        .dashboard { max-width: 1400px; margin: 0 auto; }
+        h1 { font-size: 2.5rem; text-align: center; margin-bottom: 10px; background: linear-gradient(135deg, #ffb347, #ffdd77); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .sub { text-align: center; margin-bottom: 20px; color: #aaa; font-size: 0.9rem; }
+        .warning { background: #d9534f; color: white; text-align: center; padding: 8px; border-radius: 40px; margin-bottom: 20px; font-weight: bold; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 0.8; } 50% { opacity: 1; background: #c9302c; } 100% { opacity: 0.8; } }
+        .two-columns { display: flex; gap: 25px; flex-wrap: wrap; }
+        .left-panel { background: rgba(0,0,0,0.5); border-radius: 48px; padding: 20px; backdrop-filter: blur(4px); flex: 1.2; min-width: 280px; }
+        .right-panel { background: rgba(0,0,0,0.5); border-radius: 48px; padding: 20px; backdrop-filter: blur(4px); flex: 2; min-width: 320px; }
+        .award-settings { background: #0a1118; border-radius: 32px; padding: 15px; margin-bottom: 20px; transition: all 0.3s ease; }
+        .award-settings.collapsed { display: none; }
+        .toggle-settings-btn { background: #2c3e50; border: none; color: white; font-size: 1rem; padding: 6px 16px; border-radius: 40px; cursor: pointer; margin-bottom: 10px; }
+        .participant-list { background: #0f1720; border-radius: 32px; padding: 15px; max-height: 55vh; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .participant-badge { background: #2d3e50; padding: 6px 16px; border-radius: 40px; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; }
+        .remove-btn { background: none; border: none; color: #ff8888; cursor: pointer; font-size: 1rem; font-weight: bold; margin-left: 6px; }
+        .award-buttons { display: flex; gap: 15px; margin: 20px 0; justify-content: center; flex-wrap: wrap; }
+        .level-btn { background: #2c3e50; border: none; padding: 12px 20px; border-radius: 60px; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: 0.1s; color: white; position: relative; }
+        .level-btn.active { background: #f39c12; box-shadow: 0 0 0 2px #f1c40f; }
+        .level-btn.disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.2); }
+        .remaining-badge { font-size: 0.7rem; background: rgba(0,0,0,0.6); border-radius: 20px; padding: 2px 6px; margin-left: 6px; }
+        .draw-btn { background: radial-gradient(circle at 30% 20%, #e67e22, #d35400); border: none; font-size: 2rem; padding: 20px; width: 80%; border-radius: 80px; font-weight: bold; color: white; cursor: pointer; margin: 15px auto; display: block; box-shadow: 0 8px 0 #a04000; transition: 0.05s linear; }
+        .draw-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #a04000; }
+        .draw-btn.disabled { opacity: 0.6; transform: translateY(0); pointer-events: none; }
+        .winner-card { background: #ffdd99; color: #5a2e0e; border-radius: 48px; padding: 20px; text-align: center; margin-top: 20px; display: none; }
+        .winner-name { font-size: 2rem; font-weight: bold; background: white; display: inline-block; padding: 10px 30px; border-radius: 60px; margin: 15px 0; }
+        .history-list { max-height: 300px; overflow-y: auto; margin-top: 15px; }
+        .history-item { background: #1e2a36; border-radius: 28px; padding: 10px 18px; margin: 8px 0; display: flex; justify-content: space-between; flex-wrap: wrap; }
+        .award-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
+        .award-row input, .award-row input[type="number"] { padding: 6px; border-radius: 30px; border: none; }
+        .award-row input[type="text"] { flex: 2; }
+        .award-row input[type="number"] { width: 80px; }
+        button.small { background: #3498db; border: none; padding: 6px 12px; border-radius: 30px; color: white; cursor: pointer; }
+        .reset-btn { background: #e67e22; margin-left: 5px; }
+        .delete-btn { background: #c0392b; margin-left: 5px; }
+        .add-award-btn { background: #27ae60; margin-top: 10px; width: 100%; }
+        .qrcode-container { background: white; border-radius: 20px; padding: 15px; text-align: center; margin-top: 20px; }
+        .qrcode-container p { color: #333; margin-bottom: 10px; font-weight: bold; }
+        .qrcode-container img { margin: 5px auto; display: block; }
+        .copy-btn { background: #2c3e50; border: none; color: white; padding: 5px 12px; border-radius: 30px; cursor: pointer; font-size: 0.8rem; margin-top: 5px; }
+        .toast-msg { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #2c1a0c; backdrop-filter: blur(12px); color: #ffeaaf; padding: 10px 24px; border-radius: 60px; font-weight: bold; z-index: 1000; white-space: nowrap; font-size: 1rem; pointer-events: none; }
+        @media (max-width: 800px) { .winner-name { font-size: 1.5rem; } .draw-btn { font-size: 1.5rem; } .left-panel, .right-panel { flex: 1 1 100%; } }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <h1>🎰 现场大屏抽奖系统 🎰</h1>
+    <div class="warning">⚠️ 请勿刷新页面！刷新会导致主持人权限丢失（但数据不会丢）</div>
+    <div class="two-columns">
+        <div class="left-panel">
+            <button id="toggleSettingsBtn" class="toggle-settings-btn">⚙️ 隐藏奖品设置</button>
+            <div id="awardSettings" class="award-settings">
+                <h4>✏️ 动态奖项管理</h4>
+                <div id="awardsList"></div>
+                <div class="award-row"><button id="addAwardBtn" class="small add-award-btn">➕ 添加新奖项</button></div>
+            </div>
+            <h3>📋 抽奖池 (<span id="participantCount">0</span>人)</h3>
+            <div class="participant-list" id="participantList"></div>
+            <div class="qrcode-container">
+                <p>📱 观众扫码参与抽奖</p>
+                <img id="qrcodeImg" width="150" height="150" alt="加载中..." />
+                <button id="copyUrlBtn" class="copy-btn">📋 复制链接</button>
+                <p style="font-size:0.7rem; margin-top:8px; word-break:break-all;" id="pageUrl"></p>
+            </div>
+        </div>
+        <div class="right-panel">
+            <div class="award-buttons" id="levelButtons"></div>
+            <button class="draw-btn" id="drawBtn">🎲 开始抽奖 🎲</button>
+            <div id="winnerArea" class="winner-card">
+                <div>🏆 最新中奖 🏆</div>
+                <div id="winnerNames" class="winner-name"></div>
+                <div id="winnerPrize" style="font-size: 1.2rem;"></div>
+                <button id="closeWinnerBtn" style="margin-top:10px; background:#e67e22; border:none; padding:6px 20px; border-radius:30px; cursor:pointer;">关闭</button>
+            </div>
+            <h3>📜 中奖历史</h3>
+            <div id="historyList" class="history-list">暂无记录</div>
+        </div>
+    </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    (function() {
+        const socket = io();
+        socket.on('connect', () => console.log('✅ Socket 已连接'));
+        socket.on('disconnect', () => console.log('❌ Socket 断开'));
+        socket.emit('register_host');
+        socket.on('host_registered', () => console.log('🎤 主持人权限已确认'));
+
+        // DOM 元素
+        const toggleBtn = document.getElementById('toggleSettingsBtn');
+        const awardSettings = document.getElementById('awardSettings');
+        const participantListDiv = document.getElementById('participantList');
+        const participantCountSpan = document.getElementById('participantCount');
+        const drawBtn = document.getElementById('drawBtn');
+        const winnerArea = document.getElementById('winnerArea');
+        const winnerNamesSpan = document.getElementById('winnerNames');
+        const winnerPrizeSpan = document.getElementById('winnerPrize');
+        const historyListDiv = document.getElementById('historyList');
+        const closeWinnerBtn = document.getElementById('closeWinnerBtn');
+        const levelButtonsDiv = document.getElementById('levelButtons');
+        const awardsListDiv = document.getElementById('awardsList');
+        const addAwardBtn = document.getElementById('addAwardBtn');
+
+        let awards = [];
+        let currentAwardId = null;
+        let isDrawing = false;
+        let participants = [];
+
+        // 二维码
+        function updateQRCode() {
+            const url = window.location.href.replace('/host.html', '/guest.html');
+            document.getElementById('pageUrl').innerText = url;
+            const qrcodeImg = document.getElementById('qrcodeImg');
+            if (qrcodeImg) qrcodeImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}`;
+        }
+        updateQRCode();
+        document.getElementById('copyUrlBtn')?.addEventListener('click', () => {
+            const url = window.location.href.replace('/host.html', '/guest.html');
+            navigator.clipboard.writeText(url).then(() => showToast('链接已复制'));
+        });
+
+        toggleBtn.addEventListener('click', () => {
+            const collapsed = awardSettings.classList.toggle('collapsed');
+            toggleBtn.innerHTML = collapsed ? '⚙️ 显示奖品设置' : '⚙️ 隐藏奖品设置';
+        });
+
+        function renderAwardsManagement() {
+            if (!awardsListDiv) return;
+            let html = '';
+            awards.forEach(award => {
+                html += `
+                    <div class="award-row" data-id="${award.id}">
+                        <input type="text" value="${escapeHtml(award.name)}" placeholder="奖项名称" style="width:100px;" class="award-name-input">
+                        <input type="text" value="${escapeHtml(award.prize)}" placeholder="奖品名称" class="award-prize-input">
+                        <input type="number" value="${award.total}" min="1" step="1" style="width:80px;" class="award-total-input">
+                        <button class="small update-award" data-id="${award.id}">保存</button>
+                        <button class="small reset-btn reset-award" data-id="${award.id}">重置</button>
+                        <button class="small delete-btn delete-award" data-id="${award.id}">删除</button>
+                    </div>
+                `;
+            });
+            awardsListDiv.innerHTML = html;
+            document.querySelectorAll('.update-award').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    const row = btn.closest('.award-row');
+                    const name = row.querySelector('.award-name-input').value.trim();
+                    const prize = row.querySelector('.award-prize-input').value.trim();
+                    const total = parseInt(row.querySelector('.award-total-input').value, 10);
+                    if (!name || !prize || isNaN(total) || total < 1) return showToast('请正确填写');
+                    socket.emit('update_award', { id, name, prize, total });
+                });
+            });
+            document.querySelectorAll('.reset-award').forEach(btn => {
+                btn.addEventListener('click', () => socket.emit('reset_award', btn.getAttribute('data-id')));
+            });
+            document.querySelectorAll('.delete-award').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (confirm('确定删除此奖项吗？')) socket.emit('delete_award', btn.getAttribute('data-id'));
+                });
+            });
+        }
+
+        function renderLevelButtons() {
+            if (!levelButtonsDiv) return;
+            let html = '';
+            awards.forEach(award => {
+                const isActive = (currentAwardId === award.id);
+                const disabledClass = (award.remaining <= 0) ? 'disabled' : '';
+                html += `<button data-id="${award.id}" class="level-btn ${isActive ? 'active' : ''} ${disabledClass}">${escapeHtml(award.name)} <span class="remaining-badge">剩余${award.remaining}</span></button>`;
+            });
+            levelButtonsDiv.innerHTML = html;
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    const award = awards.find(a => a.id === id);
+                    if (award && award.remaining <= 0) return showToast(`${award.name} 已无剩余名额，请先重置`);
+                    socket.emit('set_current_award', id);
+                });
+            });
+        }
+
+        function updateParticipantsUI(parts) {
+            participants = parts;
+            participantCountSpan.innerText = participants.length;
+            if (participants.length === 0) {
+                participantListDiv.innerHTML = '<div style="color:#aaa;">暂无参与者，请观众扫码加入</div>';
+                return;
+            }
+            let html = '';
+            participants.forEach(name => {
+                html += `<div class="participant-badge">${escapeHtml(name)}<button class="remove-btn" data-name="${escapeHtml(name)}">✖</button></div>`;
+            });
+            participantListDiv.innerHTML = html;
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const name = btn.getAttribute('data-name');
+                    if (confirm(`确定将 ${name} 移出抽奖池吗？`)) socket.emit('remove_participant', name);
+                });
+            });
+        }
+
+        function updateHistoryUI(history) {
+            if (!history || history.length === 0) { historyListDiv.innerHTML = '暂无中奖记录'; return; }
+            let html = '';
+            history.forEach(rec => {
+                html += `<div class="history-item"><span>🏅 ${rec.winnerName}</span><span>${rec.levelName} · ${rec.prizeName}</span><span style="font-size:0.7rem;">${rec.time}</span></div>`;
+            });
+            historyListDiv.innerHTML = html;
+        }
+
+        function showToast(msg) {
+            let t = document.querySelector('.toast-msg');
+            if (t) t.remove();
+            let toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 2000);
+        }
+
+        function escapeHtml(str) { return String(str).replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])); }
+
+        function showWinners(winners, award) {
+            if (!winners || winners.length === 0) return;
+            winnerNamesSpan.innerText = winners.join('、');
+            winnerPrizeSpan.innerText = `${award.name}：${award.prize}`;
+            winnerArea.style.display = 'block';
+            if (window.winnerTimer) clearTimeout(window.winnerTimer);
+            window.winnerTimer = setTimeout(() => winnerArea.style.display = 'none', 8000);
+        }
+
+        closeWinnerBtn.addEventListener('click', () => {
+            winnerArea.style.display = 'none';
+            if (window.winnerTimer) clearTimeout(window.winnerTimer);
+        });
+
+        socket.on('participants_update', updateParticipantsUI);
+        socket.on('history_update', updateHistoryUI);
+        socket.on('awards_update', (data) => {
+            awards = data.awards;
+            currentAwardId = data.currentAwardId;
+            renderAwardsManagement();
+            renderLevelButtons();
+            const currentAward = awards.find(a => a.id === currentAwardId);
+            if (currentAward && currentAward.remaining > 0 && participants.length > 0) drawBtn.classList.remove('disabled');
+            else drawBtn.classList.add('disabled');
+        });
+        socket.on('winners_drawn', (data) => {
+            showWinners(data.winners, data.award);
+            if (isDrawing) { isDrawing = false; drawBtn.classList.remove('disabled'); }
+        });
+        socket.on('toast_msg', showToast);
+        socket.on('error_msg', (msg) => { alert(msg); if (isDrawing) { isDrawing = false; drawBtn.classList.remove('disabled'); } });
+
+        drawBtn.addEventListener('click', () => {
+            console.log('抽奖按钮被点击, isDrawing=', isDrawing, 'currentAwardId=', currentAwardId);
+            if (isDrawing) return showToast('抽奖进行中，请稍后');
+            if (!currentAwardId) return showToast('请先添加奖项');
+            const award = awards.find(a => a.id === currentAwardId);
+            if (!award) return showToast('当前奖项不存在');
+            if (award.remaining <= 0) return showToast(`${award.name} 已无剩余名额，请重置或切换奖项`);
+            if (participants.length === 0) return showToast('暂无参与者');
+            if (!confirm(`确定抽取 ${award.remaining} 位【${award.name}】（${award.prize}）吗？`)) return;
+            isDrawing = true;
+            drawBtn.classList.add('disabled');
+            console.log('发送 draw_by_level 事件');
+            socket.emit('draw_by_level');
+        });
+
+        addAwardBtn.addEventListener('click', () => {
+            const name = prompt('请输入奖项名称', '新奖项');
+            if (!name) return;
+            const prize = prompt('请输入奖品名称', '奖品');
+            if (!prize) return;
+            const total = parseInt(prompt('请输入中奖人数', '1'), 10);
+            if (isNaN(total) || total < 1) return showToast('人数必须为正整数');
+            socket.emit('add_award', { name, prize, total });
+        });
+
+        window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = '刷新会断开连接，但数据不会丢失。确定刷新？'; });
+        winnerArea.style.display = 'none';
+    })();
+</script>
+</body>
+</html>

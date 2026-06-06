@@ -1,0 +1,174 @@
+{
+  "participants": [
+    "苗国芳",
+    "黄鹤",
+    "蔡长志",
+    "杨非",
+    "宋明冬",
+    "张瀚月",
+    "周金容",
+    "何吉",
+    "胡飞",
+    "蒲和平",
+    "李骏",
+    "赵文",
+    "梁力明",
+    "李慧敏",
+    "张启",
+    "朱龙",
+    "梁少林",
+    "杜鹏",
+    "白彬",
+    "张祎",
+    "何周爽",
+    "孙元丰",
+    "刘姣",
+    "雷宁",
+    "曹智林"
+  ],
+  "winnersHistory": [
+    {
+      "levelName": "奖品一",
+      "prizeName": "旅行箱",
+      "winnerName": "王朝斌",
+      "time": "2026/6/5 10:02:25"
+    },
+    {
+      "levelName": "奖品一",
+      "prizeName": "旅行箱",
+      "winnerName": "张咏梅",
+      "time": "2026/6/5 10:00:50"
+    },
+    {
+      "levelName": "奖品一",
+      "prizeName": "旅行箱",
+      "winnerName": "何小兰",
+      "time": "2026/6/5 10:00:50"
+    },
+    {
+      "levelName": "奖品一",
+      "prizeName": "旅行箱",
+      "winnerName": "陈玮祥",
+      "time": "2026/6/5 10:00:50"
+    },
+    {
+      "levelName": "奖品一",
+      "prizeName": "旅行箱",
+      "winnerName": "付智华",
+      "time": "2026/6/5 10:00:50"
+    },
+    {
+      "levelName": "奖品一",
+      "prizeName": "旅行箱",
+      "winnerName": "李坤",
+      "time": "2026/6/5 10:00:50"
+    },
+    {
+      "levelName": "奖品二",
+      "prizeName": "养生壶",
+      "winnerName": "彭赛",
+      "time": "2026/6/5 09:59:55"
+    },
+    {
+      "levelName": "奖品二",
+      "prizeName": "养生壶",
+      "winnerName": "刘城",
+      "time": "2026/6/5 09:59:55"
+    },
+    {
+      "levelName": "奖品二",
+      "prizeName": "养生壶",
+      "winnerName": "邓林",
+      "time": "2026/6/5 09:59:55"
+    },
+    {
+      "levelName": "奖品二",
+      "prizeName": "养生壶",
+      "winnerName": "李忠锐",
+      "time": "2026/6/5 09:59:55"
+    },
+    {
+      "levelName": "奖品二",
+      "prizeName": "养生壶",
+      "winnerName": "陈波",
+      "time": "2026/6/5 09:59:55"
+    },
+    {
+      "levelName": "二等奖",
+      "prizeName": "AirPods Pro",
+      "winnerName": "肖乾朗",
+      "time": "2026/6/4 16:20:40"
+    },
+    {
+      "levelName": "二等奖",
+      "prizeName": "AirPods Pro",
+      "winnerName": "张咏梅",
+      "time": "2026/6/4 16:20:40"
+    },
+    {
+      "levelName": "二等奖",
+      "prizeName": "AirPods Pro",
+      "winnerName": "姜宇祺",
+      "time": "2026/6/4 16:20:40"
+    },
+    {
+      "levelName": "一等奖",
+      "prizeName": "iPhone 15 Pro",
+      "winnerName": "姜宇祺2",
+      "time": "2026/6/4 16:20:25"
+    },
+    {
+      "levelName": "一等奖",
+      "prizeName": "iPhone 15 Pro",
+      "winnerName": "温暖",
+      "time": "2026/6/4 16:20:25"
+    },
+    {
+      "levelName": "二等奖",
+      "prizeName": "AirPods Pro",
+      "winnerName": "李白",
+      "time": "2026/6/4 14:59:39"
+    },
+    {
+      "levelName": "二等奖",
+      "prizeName": "AirPods Pro",
+      "winnerName": "马运",
+      "time": "2026/6/4 14:59:39"
+    },
+    {
+      "levelName": "测试",
+      "prizeName": "西华师大",
+      "winnerName": "徐静",
+      "time": "2026/6/4 14:59:24"
+    },
+    {
+      "levelName": "测试",
+      "prizeName": "西华师大",
+      "winnerName": "肖乾朗",
+      "time": "2026/6/4 14:59:24"
+    },
+    {
+      "levelName": "一等奖",
+      "prizeName": "iPhone 15 Pro",
+      "winnerName": "黄军",
+      "time": "2026/6/4 14:59:10"
+    }
+  ],
+  "awards": [
+    {
+      "id": "a1",
+      "name": "奖品一",
+      "prize": "旅行箱",
+      "total": 5,
+      "remaining": 0
+    },
+    {
+      "id": "a2",
+      "name": "奖品二",
+      "prize": "养生壶",
+      "total": 5,
+      "remaining": 0
+    }
+  ],
+  "currentAwardId": "a2"
+}

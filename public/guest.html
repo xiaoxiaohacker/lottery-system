@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>现场抽奖 - 参与报名</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            font-family: system-ui, 'Segoe UI', 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,240,0.95);
+            border-radius: 64px;
+            padding: 36px 28px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        h1 { font-size: 2rem; color: #d35400; margin-bottom: 20px; }
+        .input-group { margin: 20px 0; }
+        input {
+            width: 80%;
+            padding: 16px 20px;
+            font-size: 1.2rem;
+            border-radius: 60px;
+            border: 2px solid #ffb347;
+            outline: none;
+            text-align: center;
+            font-weight: bold;
+        }
+        button {
+            background: #ff8c1a;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+            padding: 14px 30px;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 80%;
+            margin-top: 10px;
+            box-shadow: 0 5px 0 #b45f1b;
+            transition: 0.05s linear;
+        }
+        button:active { transform: translateY(3px); box-shadow: 0 2px 0 #b45f1b; }
+        .status { margin-top: 20px; font-weight: bold; background: #fff0cc; padding: 12px; border-radius: 40px; }
+        .success { color: #27ae60; }
+        .error { color: #c0392b; }
+        .info { font-size: 0.8rem; margin-top: 15px; color: #7f8c8d; }
+        .warning-refresh { background: #e67e22; color: white; padding: 8px; border-radius: 40px; margin-bottom: 15px; font-weight: bold; }
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c1a0c;
+            backdrop-filter: blur(12px);
+            color: #ffeaaf;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            z-index: 1000;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="warning-refresh">⚠️ 请勿刷新页面！抽奖资格不会丢失，刷新会中断连接但依然在奖池中</div>
+    <h1>🎟️ 现场幸运抽奖 🎟️</h1>
+    <p>填写您的姓名，即可加入抽奖池！</p>
+    <div class="input-group">
+        <input type="text" id="userName" placeholder="请输入真实姓名" autocomplete="off">
+        <button id="joinBtn">✨ 加入抽奖 ✨</button>
+    </div>
+    <div id="statusMsg" class="status"></div>
+    <div class="info">
+        💡 提示：每人仅能加入一次，中奖后大屏会实时显示，请保持页面打开以便接收中奖通知。
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const userNameInput = document.getElementById('userName');
+    const joinBtn = document.getElementById('joinBtn');
+    const statusDiv = document.getElementById('statusMsg');
+    let joined = false;
+
+    function showToast(msg) {
+        let existing = document.querySelector('.toast-msg');
+        if(existing) existing.remove();
+        let toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 2000);
+    }
+
+    joinBtn.addEventListener('click', () => {
+        if (joined) {
+            statusDiv.innerHTML = '<span class="error">您已成功加入，请勿重复提交</span>';
+            return;
+        }
+        const name = userNameInput.value.trim();
+        if (name === '') {
+            statusDiv.innerHTML = '<span class="error">❌ 请填写姓名后再加入</span>';
+            return;
+        }
+        socket.emit('join_lottery', name);
+        statusDiv.innerHTML = '<span>⏳ 正在加入抽奖池...</span>';
+    });
+
+    socket.on('participants_update', (participants) => {
+        const currentName = userNameInput.value.trim();
+        if (currentName && participants.includes(currentName) && !joined) {
+            joined = true;
+            statusDiv.innerHTML = '<span class="success">✅ 成功加入抽奖池！祝你好运！</span>';
+            joinBtn.disabled = true;
+            joinBtn.style.opacity = '0.6';
+            showToast('您已加入抽奖池，请耐心等待开奖');
+        }
+    });
+
+    socket.on('error_msg', (msg) => {
+        statusDiv.innerHTML = `<span class="error">⚠️ ${msg}</span>`;
+        setTimeout(() => {
+            if (statusDiv.innerHTML.includes(msg)) statusDiv.innerHTML = '';
+        }, 3000);
+    });
+
+    socket.on('winner_drawn', (record) => {
+        if (record.winnerName === userNameInput.value.trim()) {
+            statusDiv.innerHTML = `<span class="success">🎉🎉🎉 恭喜您中奖啦！获得 ${record.levelName}：${record.prizeName} 🎉🎉🎉</span>`;
+            showToast(`🏆 恭喜中奖！请上台领奖`);
+        }
+    });
+
+    socket.on('toast_msg', (msg) => {
+        showToast(msg);
+    });
+
+    // 禁止刷新提示
+    window.addEventListener('beforeunload', (e) => {
+        e.preventDefault();
+        e.returnValue = '刷新页面不会影响您的抽奖资格，但会断开实时通知。确定刷新？';
+        return '刷新页面不会影响您的抽奖资格，但会断开实时通知。确定刷新？';
+    });
+</script>
+</body>
+</html>

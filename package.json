@@ -1,0 +1,13 @@
+{
+  "name": "lottery-system",
+  "version": "1.0.0",
+  "description": "会场大屏抽奖系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "socket.io": "^4.8.3"
+  }
+}
