@@ -35,11 +35,11 @@ node server.js
 
 主持人：先自定义一二三等奖奖品名称（在左侧编辑），然后点击按钮切换当前奖项（一等奖/二等奖/三等奖），点击“开始抽奖”即从当前参与者中随机抽一人，并显示在屏幕中央，中奖者自动移出抽奖池。
 
-![image-20260606161652146](C:\Users\Administrator\AppData\Roaming\Typora\typora-user-images\image-20260606161652146.png)
+![](/image-20260606162617151.png)
 
 观众：填写姓名加入抽奖池，大屏实时显示人数。中奖后页面会显示祝贺信息。
 
-![image-20260606161738316](C:\Users\Administrator\AppData\Roaming\Typora\typora-user-images\image-20260606161738316.png)
+![](/image-20260606161738316.png)
 
 数据持久化：
 
